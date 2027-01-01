@@ -1,7 +1,9 @@
+-- 001: Skema dasar LostLink (10 tabel + index utama & aturan R-05)
 create extension if not exists "pgcrypto";
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
+  email text unique,
   full_name text not null,
   role text not null default 'user' check (role in ('user', 'admin')),
   phone text,
@@ -58,8 +60,11 @@ create table if not exists public.item_photos (
 create table if not exists public.claims (
   id uuid primary key default gen_random_uuid(),
   item_id uuid not null references public.items(id) on delete cascade,
+  lost_item_id uuid references public.items(id) on delete set null,
   claimant_id uuid not null references public.profiles(id) on delete cascade,
   proof_note text not null,
+  proof_photo_url text,
+  admin_note text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reviewed_by uuid references public.profiles(id) on delete set null,
   reviewed_at timestamptz,
@@ -84,8 +89,23 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.matches (
+  id uuid primary key default gen_random_uuid(),
+  lost_item_id uuid not null references public.items(id) on delete cascade,
+  found_item_id uuid not null references public.items(id) on delete cascade,
+  score int not null check (score between 0 and 100),
+  created_at timestamptz not null default now(),
+  unique (lost_item_id, found_item_id),
+  check (lost_item_id <> found_item_id)
+);
+
 create index if not exists idx_items_type_status on public.items(type, status);
 create index if not exists idx_items_category_location on public.items(category_id, location_id);
 create index if not exists idx_claims_item_id on public.claims(item_id);
+create unique index if not exists idx_claims_one_pending_per_user
+  on public.claims(item_id, claimant_id)
+  where status = 'pending';
 create index if not exists idx_comments_item_id on public.comments(item_id);
 create index if not exists idx_notifications_user_read on public.notifications(user_id, is_read);
+create index if not exists idx_matches_lost_item on public.matches(lost_item_id);
+create index if not exists idx_matches_found_item on public.matches(found_item_id);
