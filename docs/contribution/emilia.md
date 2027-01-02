@@ -1,7 +1,7 @@
 ﻿# Kontribusi - Emilia Putri
 
 - **Peran:** UI/UX Designer
-- **Username GitHub:** @username-github-kamu
+- **Username GitHub:** emiliaputri
 - **Tanggung Jawab Utama:**
   - Riset UI, wireframe, design system, dan mockup Figma (mobile & desktop) + ekspor aset ke `docs/design/`
   - Membangun UI `/dashboard` serta halaman admin (`/admin`, `/admin/claims`, `/admin/items`, `/admin/users`)
