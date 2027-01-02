@@ -12,8 +12,9 @@ insert into public.locations (name, area) values
   ('Kantin', 'Area Mahasiswa')
 on conflict (name) do nothing;
 
--- Ganti UUID di bawah dengan UID asli dari Authentication -> Users
-insert into public.profiles (id, full_name, role, phone) values
-  ('UUID_ADMIN_DISINI', 'Admin LostLink', 'admin', '081200000001'),
-  ('UUID_USER1_DISINI', 'User Demo 1', 'user', '081200000002')
+-- UID asli akun demo dari Supabase Authentication -> Users (tanpa password)
+insert into public.profiles (id, full_name, email, role, phone) values
+  ('1897b74a-04be-458d-aff5-3572b82d3126', 'Admin LostLink', 'admin@lostlink.test', 'admin', '081200000001'),
+  ('f3bfaa12-16c0-4872-9ef7-edb368bffc00', 'User Demo 1', 'user1@lostlink.test', 'user', '081200000002'),
+  ('796f51b6-8b92-4055-9917-e80281899e8a', 'User Demo 2', 'user2@lostlink.test', 'user', '081200000003')
 on conflict (id) do nothing;
